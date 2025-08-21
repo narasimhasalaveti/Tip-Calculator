@@ -2,7 +2,7 @@ import { useState } from "react";
 
 export default function App() {
 	return (
-		<div>
+		<div className="app-container">
 			<TipCalculator />
 		</div>
 	);
@@ -15,14 +15,19 @@ function TipCalculator() {
 
 	const tip = bill * ((percentage1 + percentage2) / 2 / 100);
 
-	const HandleReset = () => {
+	function HandleReset() {
 		setBill("");
 		setPercentage1(0);
 		setPercentage2(0);
-	};
+	}
+
+	function HandleGenerateBill() {
+		// Logic to generate the bill
+	}
 
 	return (
 		<div>
+			<Heading />
 			<BillInput bill={bill} onSetBill={setBill}>
 				<span>How much was the bill?</span>
 			</BillInput>
@@ -35,22 +40,29 @@ function TipCalculator() {
 			{bill > 0 && (
 				<>
 					<Output bill={bill} tip={tip} />
-					<Reset onReset={HandleReset} />
+					<Button onReset={HandleReset} onGenerate={HandleGenerateBill} />
 				</>
 			)}
 		</div>
 	);
 }
 
+function Heading() {
+	return <div className="app-heading">Tip Calculator</div>;
+}
+
 function BillInput({ children, bill, onSetBill }) {
 	return (
-		<div>
-			<label>{children}</label>
+		<div className="form-group">
+			<label htmlFor="bill">{children}</label>
 			<input
 				type="number"
+				id="bill"
 				placeholder="Bill value"
 				value={bill}
-				onChange={(e) => onSetBill(Number(e.target.value))}
+				onChange={(e) =>
+					onSetBill(e.target.value === "" ? "" : Number(e.target.value))
+				}
 			/>
 		</div>
 	);
@@ -58,8 +70,8 @@ function BillInput({ children, bill, onSetBill }) {
 
 function SelectPercentage({ children, percentage, onSelect }) {
 	return (
-		<div>
-			<lanel>{children}</lanel>
+		<div className="form-group">
+			<label>{children}</label>
 			<select
 				value={percentage}
 				onChange={(e) => onSelect(Number(e.target.value))}
@@ -75,12 +87,21 @@ function SelectPercentage({ children, percentage, onSelect }) {
 
 function Output({ bill, tip }) {
 	return (
-		<h3>
+		<div className="total-bill">
 			You pay ${bill + tip} (${bill} + ${tip} tip)
-		</h3>
+		</div>
 	);
 }
 
-function Reset({ onReset }) {
-	return <button onClick={onReset}>Reset</button>;
+function Button({ onReset, onGenerate }) {
+	return (
+		<div className="btn-container">
+			<button className="btn" onClick={onReset}>
+				Reset
+			</button>
+			<button className="btn" onClick={onGenerate}>
+				Generate Bill
+			</button>
+		</div>
+	);
 }
